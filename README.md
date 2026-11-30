@@ -1,5 +1,7 @@
 # Qubi-LLM
 
+**한국어** | [English](README.en.md)
+
 통신 표준 문서(3GPP · IETF RFC · ITU · O-RAN · arXiv)를 근거로 한국어로 답하는 통신 도메인 RAG + LLM 플랫폼입니다.
 검색(BGE-M3 + BM25 + 리랭커) 위에 다층 검증·거절 가드를 얹고, Qwen3-32B Teacher 에서 증류한 작은 Student 모델(4B → 8B FP8 → 9B 실험)로 서비스합니다.
 
