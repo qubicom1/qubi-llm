@@ -181,8 +181,9 @@ This document records the stages we went through building Qubi-LLM, in order. It
     - Claude's FAIL reasons (overlapping): core claims not in the documents 72 %, misreading the documents 58 % (swapped subject or direction, wrongly expanded acronyms), misattributed sources 56 %.
   - **27B distillation SFT version**: from 27B answers we took 1,144 core-PASS answers and 79 refusals (≤ 10 %), giving a 1,165-example training set. 2 epochs, loss on the answer part only, thinking off.
     - No-guard core rose from 24.2 % to 35.8 % (p=0.005); with-guard core from 28.2 % to 35.9 % (p=0.071).
+    - The Claude cross-check (150 items both versions answered, core) confirmed the gain: no guard 28.0 % → 46.0 % (pairs 17:44, p=0.001), with guard 22.7 % → 37.3 % (pairs 13:35, p=0.002). On this version's answers, however, the 27B judge agreed with Claude only 65–68 % of the time, versus 79–85 % on the base model's answers.
     - The answer rate fell from 88.5 % to 76.8 %. This was not outright refusal: the judge counted the teacher's habit — "answer only what the documents support and say the rest cannot be confirmed" — as refusal.
-    - Conversely, the production refusal detector missed the SFT version's new refusal phrasing, so it counted no-answer refusal at 27 %, below the base model's 58 %. This version was not deployed.
+    - Conversely, the production refusal detector missed the SFT version's new refusal phrasing, so it counted no-answer refusal at 27 %, below the base model's 58 %. This version was not deployed in production; its weights are published on [Hugging Face](https://huggingface.co/qubicomchat/Qubi-LLM-9B-Distill).
   - **Precision of the distillation targets**: of the teacher answers the 27B judge passed, Claude also passed about 77 %. The 27B judge's self-grading bias was small (57.3 % vs 52.0 %).
 - **Lessons**: build training data in exactly the production prompt format. Detect refusals by judgment, not by keywords.
 
@@ -268,7 +269,9 @@ Citation accuracy is about 99 % everywhere. The guard's safety effect is p<0.000
 | With-guard core | 28.2 | 29.7 | 35.9 (p=0.071) |
 | With-guard refusing answerable items (holdout 88) | 48.7 | 52.7 | 52.0 |
 
-Claude cross-check (base vs production-format DPO, 150 items both answered, core): no guard 28.0 → 37.3 % (p=0.065), with guard 25.3 → 34.7 % (p=0.044). The 27B distillation SFT version has not been cross-checked with Claude (27B-judge numbers only).
+Claude cross-check (base vs production-format DPO, 150 items both answered, core): no guard 28.0 → 37.3 % (p=0.065), with guard 25.3 → 34.7 % (p=0.044).
+
+Claude cross-check (base vs 27B distillation SFT, 150 items both answered, core): no guard 28.0 → 46.0 % (p=0.001), with guard 22.7 → 37.3 % (p=0.002).
 
 **Table F. Model size vs training — Claude judge, same 150 items, core**
 
@@ -301,7 +304,7 @@ Production version 72.7 %. ragclean +6.8 pp, allclean +5.7 pp, answerlean +4.5 p
 - **Citation bait**: bracketed citations remain in 6–8 of 8 items. The sample is small.
 - **Repetition loops**: some remain even with the penalty.
 - **Retrieval routing**: across TeleQnA, RAG is no better than closed-book — a gain on standards items, a loss on research-paper and terminology items. Routing for when to retrieve is needed.
-- **9B distillation SFT version**: decide how to score partial answers. The Claude cross-check against the base model has not been done yet.
+- **9B distillation SFT version**: decide how to score partial answers. Because the 27B judge agrees less with Claude on this version's answers (65–68 %), the judge needs re-calibration too.
 - **Licensing and redistribution**
   - TeleQnA source data cannot be redistributed.
   - Claude outputs are not used as training targets unless the terms are confirmed to allow it.

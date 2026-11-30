@@ -5,7 +5,7 @@
 A telecom-domain RAG + LLM platform that answers in Korean, grounded in telecom standards (3GPP · IETF RFC · ITU · O-RAN · arXiv).
 It layers multi-stage verification and refusal guards on top of hybrid retrieval (BGE-M3 + BM25 + reranker), and serves small Student models distilled from a Qwen3-32B Teacher (4B → 8B FP8 → 9B experiments).
 
-This repository publishes **the code, the methods, and the measurements we obtained along the way**. It does not include training data, evaluation sets, the knowledge base (vector DB), model weights, or real usage logs.
+This repository publishes **the code, the methods, and the measurements we obtained along the way**. It does not include training data, evaluation sets, the knowledge base (vector DB), or real usage logs. Of the model weights, only the 9B distillation model is published on [Hugging Face](https://huggingface.co/qubicomchat/Qubi-LLM-9B-Distill).
 
 - Full development history and measurement pitfalls: [docs/DEVELOPMENT.en.md](docs/DEVELOPMENT.en.md)
 - Script index by stage: [docs/SCRIPTS.en.md](docs/SCRIPTS.en.md)
@@ -17,7 +17,7 @@ This repository publishes **the code, the methods, and the measurements we obtai
 - **The pipeline itself had the largest effect.** The same model only stayed faithful to the documents inside retrieval + citation rules.
 - **The refusal guard has a real safety effect.** Refusal on questions with no supporting document rose from 21–38 % to 63–71 % (p<0.0001). The cost: it also refuses about 41 % of answerable questions.
 - **Domain training did not raise knowledge scores (TeleQnA).** Base Qwen3-8B 71.3 % = our 8B 71.4 %. The earlier 4B→8B gain was a model-size effect.
-- **Faithfulness (core) was decided by model size.** Judged by Claude: 9B 22 % vs 27B 52 %. 27B → 9B distillation SFT raised core from 24 to 36 % (27B judge, p=0.005), but partial answers increased.
+- **Faithfulness (core) was decided by model size.** Judged by Claude: 9B 22 % vs 27B 52 %. 27B → 9B distillation SFT raised core (Claude-judged 28 → 46 %, p=0.001), but partial answers increased. This model is published on [Hugging Face](https://huggingface.co/qubicomchat/Qubi-LLM-9B-Distill).
 - **We rebuilt the evaluation several times, and each fix overturned some earlier conclusions.** Conversation history leaking between test items, refusal-detector false positives, a reranker silently dropping out, a lenient judge (κ 0.03 against an independent judge), and more — see [measurement pitfalls](docs/DEVELOPMENT.en.md#3-measurement-pitfalls-and-lessons).
 
 ## Architecture
@@ -137,7 +137,8 @@ RAG helps on standards-specification items (+7–11 pp) and hurts on research-pa
 | With guard: refusing answerable items (↓) | 48.7 % | 52.7 % | 52.0 % |
 
 - The drop in answer rate after distillation SFT is not outright refusal. Like its 27B teacher, the model answers the part the documents support and says the rest cannot be confirmed; the judge counts those partial answers as refusals.
-- Claude cross-check (base vs production-format DPO, 150 items both answered, core): no guard 28.0 → 37.3 % (p=0.065), with guard 25.3 → 34.7 % (p=0.044). The distillation SFT model has not been cross-checked with Claude yet.
+- Claude cross-check (base vs production-format DPO, 150 items both answered, core): no guard 28.0 → 37.3 % (p=0.065), with guard 25.3 → 34.7 % (p=0.044).
+- Claude cross-check (base vs 27B distillation SFT, 150 items both answered, core): no guard 28.0 → **46.0 %** (p=0.001), with guard 22.7 → **37.3 %** (p=0.002).
 - Model size: Claude-judged core, 9B 22.0 % vs 27B 52.0 % (same 150 items, pairs 7:52, p<0.001).
 
 **Judge calibration — agreement with Claude**
@@ -154,7 +155,7 @@ Faithfulness numbers measured with the initial judge are unreliable and are mark
 
 - Training data, evaluation sets, distillation and judging outputs
 - Knowledge base (Milvus DB), internal documents, real conversation logs
-- Model weights (may be released separately)
+- Model weights — only the 9B distillation model ([Qubi-LLM-9B-Distill](https://huggingface.co/qubicomchat/Qubi-LLM-9B-Distill)) is published; 4B · 8B · 32B are not
 - TeleQnA source data — not redistributed, per the original repository's policy
 - ITU-T Recommendation texts
 
