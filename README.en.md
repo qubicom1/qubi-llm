@@ -7,8 +7,8 @@ It layers multi-stage verification and refusal guards on top of hybrid retrieval
 
 This repository publishes **the code, the methods, and the measurements we obtained along the way**. It does not include training data, evaluation sets, the knowledge base (vector DB), model weights, or real usage logs.
 
-- Full development history and measurement pitfalls: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (Korean)
-- Script index by stage: [docs/SCRIPTS.md](docs/SCRIPTS.md) (Korean)
+- Full development history and measurement pitfalls: [docs/DEVELOPMENT.en.md](docs/DEVELOPMENT.en.md)
+- Script index by stage: [docs/SCRIPTS.en.md](docs/SCRIPTS.en.md)
 
 ---
 
@@ -18,7 +18,7 @@ This repository publishes **the code, the methods, and the measurements we obtai
 - **The refusal guard has a real safety effect.** Refusal on questions with no supporting document rose from 21–38 % to 63–71 % (p<0.0001). The cost: it also refuses about 41 % of answerable questions.
 - **Domain training did not raise knowledge scores (TeleQnA).** Base Qwen3-8B 71.3 % = our 8B 71.4 %. The earlier 4B→8B gain was a model-size effect.
 - **Faithfulness (core) was decided by model size.** Judged by Claude: 9B 22 % vs 27B 52 %. 27B → 9B distillation SFT raised core from 24 to 36 % (27B judge, p=0.005), but partial answers increased.
-- **We rebuilt the evaluation several times, and each fix overturned some earlier conclusions.** Conversation history leaking between test items, refusal-detector false positives, a reranker silently dropping out, a lenient judge (κ 0.03 against an independent judge), and more — see [measurement pitfalls](docs/DEVELOPMENT.md#3-측정-함정과-교훈).
+- **We rebuilt the evaluation several times, and each fix overturned some earlier conclusions.** Conversation history leaking between test items, refusal-detector false positives, a reranker silently dropping out, a lenient judge (κ 0.03 against an independent judge), and more — see [measurement pitfalls](docs/DEVELOPMENT.en.md#3-measurement-pitfalls-and-lessons).
 
 ## Architecture
 
@@ -94,7 +94,7 @@ cd web-ui && npm install && npm run dev
 ```
 
 Scripts assume they are run from the repository root (`PYTHONPATH=src:scripts/common`). The `.sh` runners `cd` to the root themselves.
-Per-stage scripts with their inputs and outputs are listed in [docs/SCRIPTS.md](docs/SCRIPTS.md).
+Per-stage scripts with their inputs and outputs are listed in [docs/SCRIPTS.en.md](docs/SCRIPTS.en.md).
 
 ## Evaluation method
 
@@ -148,7 +148,7 @@ RAG helps on standards-specification items (+7–11 pp) and hurts on research-pa
 | Qwen3.8-27B, thinking off | 0.21 | 0.14 |
 | **Qwen3.8-27B, thinking on (adopted)** | **0.47** | **0.40** |
 
-Faithfulness numbers measured with the initial judge are unreliable and are marked **[옛 채점관]** ("old judge") in the development history. The remaining tables (layer ablation · threshold sweep · 4B re-distillation · quantization · retrieval fixes) are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#4-주요-결과-표).
+Faithfulness numbers measured with the initial judge are unreliable and are marked **[old judge]** in the development history. The remaining tables (layer ablation · threshold sweep · 4B re-distillation · quantization · retrieval fixes) are in [docs/DEVELOPMENT.en.md](docs/DEVELOPMENT.en.md#4-key-result-tables).
 
 ## Not included
 

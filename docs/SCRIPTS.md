@@ -1,5 +1,7 @@
 # 스크립트 목록
 
+**한국어** | [English](SCRIPTS.en.md)
+
 모든 스크립트는 저장소 루트에서 실행합니다(`export PYTHONPATH=src:scripts/common`). `.sh` 러너는 스스로 루트로 이동합니다.
 입력 데이터 · 모델 · 지식 베이스는 저장소에 없으므로 경로를 자기 환경에 맞게 주어야 합니다. 단계 설명은 [DEVELOPMENT.md](DEVELOPMENT.md) 를 보세요.
 
