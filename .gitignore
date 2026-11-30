@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+/build/
+/dist/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*config.env
+secrets*
+*key*.txt
+*.pem
+*.gpg
+
+# Data, models, logs (not part of the public repo) — root folders only
+# (scripts/data/ and src/qubi/core/data/ are code and must stay tracked)
+/data/
+/logs/
+/runs/
+/vendor/
+/model_cache/
+*.safetensors
+*.bin
+*.gguf
+*.db
+*.log
+*.pid
+*.state
+bench/teleqna/
+
+# Backups
+*.bak*
+*.orig
+
+# Web
+web-ui/node_modules/
+web-ui/dist/

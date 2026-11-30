@@ -1,0 +1,236 @@
+# ============================================================
+# Qubi LLM Configuration
+# ============================================================
+
+profiles:
+  home_dev:
+    description: "Home development server (RTX PRO 6000 96GB)"
+    llm:
+      model: "data/training/qwen3-32b-telecom-merged-v5"
+      host: localhost
+      port: 8001
+      gpu_memory_utilization: 0.40
+      max_model_len: 32768
+      tensor_parallel_size: 2
+      dtype: auto
+      enable_thinking: false
+      quantization: null
+    embedding:
+      model: "BAAI/bge-m3"
+      device: "cuda"
+      batch_size: 64
+    rag:
+      top_k: 10
+      rerank_top_k: 5
+      chunk_size: 512
+      chunk_overlap: 64
+    db:
+      milvus:
+        host: localhost
+        port: 19530
+      neo4j:
+        uri: "bolt://localhost:7687"
+      timescale:
+        host: localhost
+        port: 5432
+        db: qubi
+      elasticsearch:
+        host: localhost
+        port: 9200
+      redis:
+        url: "redis://localhost:6379/0"
+    api:
+      host: "0.0.0.0"
+      port: 8080
+      workers: 4
+
+  company_ai_server:
+    description: "Company AI server with multiple GPUs"
+    llm:
+      model: "data/training/qwen3-32b-telecom-merged-v5"
+      host: localhost
+      port: 8001
+      gpu_memory_utilization: 0.92
+      max_model_len: 65536
+      tensor_parallel_size: 4
+      dtype: auto
+      enable_thinking: false
+      quantization: null
+    embedding:
+      model: "BAAI/bge-m3"
+      device: "cuda"
+      batch_size: 128
+    rag:
+      top_k: 20
+      rerank_top_k: 10
+      chunk_size: 512
+      chunk_overlap: 64
+    db:
+      milvus:
+        host: milvus-server
+        port: 19530
+      neo4j:
+        uri: "bolt://neo4j-server:7687"
+      timescale:
+        host: timescale-server
+        port: 5432
+        db: qubi
+      elasticsearch:
+        host: es-server
+        port: 9200
+      redis:
+        url: "redis://redis-server:6379/0"
+    api:
+      host: "0.0.0.0"
+      port: 8080
+      workers: 8
+
+  cloud_hybrid:
+    description: "Cloud hybrid deployment"
+    llm:
+      model: "data/training/qwen3-32b-telecom-merged-v5"
+      host: localhost
+      port: 8001
+      gpu_memory_utilization: 0.40
+      max_model_len: 32768
+      tensor_parallel_size: 1
+      dtype: auto
+      enable_thinking: false
+      quantization: "awq"
+    embedding:
+      model: "BAAI/bge-m3"
+      device: "cuda"
+      batch_size: 64
+    rag:
+      top_k: 15
+      rerank_top_k: 7
+      chunk_size: 512
+      chunk_overlap: 64
+    db:
+      milvus:
+        host: "${MILVUS_HOST}"
+        port: 19530
+      neo4j:
+        uri: "${NEO4J_URI}"
+      timescale:
+        host: "${TIMESCALE_HOST}"
+        port: 5432
+        db: qubi
+      elasticsearch:
+        host: "${ES_HOST}"
+        port: 9200
+      redis:
+        url: "${REDIS_URL}"
+    api:
+      host: "0.0.0.0"
+      port: 8080
+      workers: 4
+
+# ─── Data Sources Configuration ─────────────────────────────
+data_sources:
+  # 3GPP FTP (기존)
+  3gpp:
+    enabled: true
+    releases: [15, 16, 17, 18]
+    series: ["38", "23", "36"]
+    incremental: true
+
+  # IETF RFC (기존)
+  ietf:
+    enabled: true
+    incremental: true
+
+  # ITU-R IMT-2030 (6G)
+  itu_r:
+    enabled: true
+    incremental: true
+
+  # O-RAN Alliance
+  oran:
+    enabled: true
+    incremental: true
+
+  # arXiv 6G 연구 논문
+  arxiv:
+    enabled: true
+    max_results_per_query: 50
+    categories: ["cs.NI", "cs.IT", "eess.SP"]
+    keywords: ["6G", "Sub-THz", "ISAC", "RIS", "holographic MIMO", "semantic communication", "cell-free massive MIMO", "NTN", "AI native network", "digital twin network"]
+    incremental: true
+
+  # 통신 뉴스
+  news:
+    enabled: true
+    max_articles_per_feed: 50
+    feeds:
+      - light_reading
+      - fierce_wireless
+      - 3gpp_news
+      - gsma
+    incremental: true
+
+  # 벤더 기술 블로그
+  vendor_blogs:
+    enabled: true
+    max_articles_per_vendor: 30
+    vendors:
+      - ericsson
+      - nokia
+      - samsung
+      - qualcomm
+    incremental: true
+
+# ─── Update Schedule ────────────────────────────────────────
+update_schedule:
+  daily:
+    time: "03:00"
+    description: "전체 소스 크롤링 + 증분 업데이트"
+    sources: all
+  weekly:
+    day: monday
+    time: "04:00"
+    description: "3GPP/O-RAN/ITU 규격 전체 스캔"
+    sources: [3gpp, oran, itu_r]
+  monthly:
+    day: 1
+    time: "05:00"
+    description: "RFC 전체 스캔 (확장 목록 포함)"
+    sources: [ietf]
+
+# RAG Pipeline 8-Stage Configuration
+rag_pipeline:
+  stages:
+    - name: "query_understanding"
+      description: "의도 분류 및 쿼리 분석"
+    - name: "query_expansion"
+      description: "동의어/약어 확장 및 HyDE"
+    - name: "retrieval"
+      description: "멀티소스 검색 (벡터 + 그래프 + 키워드)"
+    - name: "reranking"
+      description: "Cross-encoder 재순위"
+    - name: "context_assembly"
+      description: "컨텍스트 조합 및 압축"
+    - name: "generation"
+      description: "LLM 응답 생성"
+    - name: "verification"
+      description: "7중 할루시네이션 검증"
+    - name: "response_formatting"
+      description: "응답 포맷팅 및 출처 첨부"
+
+# 7-Layer Hallucination Prevention
+hallucination_prevention:
+  layers:
+    - name: "source_grounding"
+      description: "원문 기반 검증"
+    - name: "numerical_verification"
+      description: "수치/단위 정합성 검증"
+    - name: "physics_consistency"
+      description: "통신 물리법칙 일관성 검사"
+    - name: "spec_compliance"
+      description: "3GPP/표준 규격 준수 검증"
+    - name: "cross_reference"
+      description: "다중 소스 교차 검증"
+    - name: "confidence_scoring"
+      description: "신뢰도 점수 산출"
+    - name: "human_escalation"
+      description: "저신뢰도 응답 전문가 에스컬레이션"

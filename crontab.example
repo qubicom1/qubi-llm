@@ -1,0 +1,15 @@
+# Qubi-LLM 예시 스케줄 — REPO 를 저장소 절대 경로로 바꾸고 `crontab crontab.example` 로 등록
+REPO=/path/to/qubi-llm
+PY=/path/to/qubi-llm/.venv/bin/python
+
+# 매일 03:00 유지보수 (디스크 가드 → 증분 갱신 → 품질 루프 → 약어 → 보고 → API 재기동)
+0 3 * * *   cd $REPO && PYTHONPATH=src:scripts/common $PY scripts/ops/maintenance_window.py >> logs/cron_maintenance.log 2>&1
+# 매일 뉴스 수집 + 색인
+0 11 * * *  cd $REPO && PYTHONPATH=src $PY scripts/data/crawl_korean_news.py >> logs/cron_korean_news.log 2>&1
+# 매주 월요일 규격 스캔 · 주간 보고
+0 4 * * 1   cd $REPO && PYTHONPATH=src $PY scripts/ops/weekly_spec_scan.py >> logs/cron_weekly_scan.log 2>&1
+0 8 * * 1   cd $REPO && PYTHONPATH=src $PY scripts/ops/weekly_report.py >> logs/cron_weekly_report.log 2>&1
+# 매월 1일 RFC 스캔
+0 5 1 * *   cd $REPO && PYTHONPATH=src $PY scripts/ops/monthly_rfc_scan.py >> logs/cron_monthly_rfc.log 2>&1
+# 2분마다 API 워치독
+*/2 * * * * bash $REPO/scripts/ops/api_watchdog.sh
